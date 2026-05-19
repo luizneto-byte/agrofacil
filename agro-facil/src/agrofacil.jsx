@@ -11,6 +11,9 @@ const firebaseConfig = {
   databaseURL: "https://agrofacil-7f96d-default-rtdb.firebaseio.com"
 };
 
+// ─── Conta ADM ───────────────────────────────────────────────────────────────
+const ADMIN_EMAIL = "admin@agrofacil.com.br"; // Troque pelo seu email
+
 // ─── Firebase SDK ─────────────────────────────────────────────────────────────
 let db, auth, firebase_auth, firebase_db;
 let firebaseReady = false;
@@ -101,6 +104,7 @@ const Icon = ({ name, size = 20, color = "currentColor", style = {} }) => {
     save: <svg width={size} height={size} fill="none" stroke={color} strokeWidth="2" viewBox="0 0 24 24" style={style}><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>,
     pix: <svg width={size} height={size} fill={color} viewBox="0 0 24 24" style={style}><path d="M11.7 2.805a.75.75 0 0 1 .6 0A60.65 60.65 0 0 1 22.83 8.72a.75.75 0 0 1-.231 1.337 49.949 49.949 0 0 0-9.902 3.912l-.003.002-.34.18a.75.75 0 0 1-.707 0A50.009 50.009 0 0 0 7.5 12.174v-.224c0-.131.067-.248.172-.311a54.614 54.614 0 0 1 4.653-2.52.75.75 0 0 0-.65-1.352 56.129 56.129 0 0 0-4.78 2.589 1.858 1.858 0 0 0-.859 1.228 49.803 49.803 0 0 0-4.634-1.527.75.75 0 0 1-.231-1.337A60.653 60.653 0 0 1 11.7 2.805z"/><path d="M13.06 15.473a48.45 48.45 0 0 1 7.666-3.282c.134 1.414.22 2.843.255 4.285a.75.75 0 0 1-.46.71 47.878 47.878 0 0 0-8.105 4.342.75.75 0 0 1-.832 0 47.877 47.877 0 0 0-8.104-4.342.75.75 0 0 1-.461-.71c.035-1.442.121-2.87.255-4.286A48.4 48.4 0 0 1 6 13.18v1.27a1.5 1.5 0 0 0-.14 2.508c-.09.38-.222.753-.397 1.11.452.213.901.434 1.346.661a6.729 6.729 0 0 0 .551-1.608 1.5 1.5 0 0 0 .14-2.67v-.645a48.549 48.549 0 0 1 3.44 1.668 2.25 2.25 0 0 0 2.12 0z"/><path d="M4.462 19.462c.42-.419.753-.89 1-1.394.453.213.902.434 1.347.661a6.743 6.743 0 0 1-1.286 1.794.75.75 0 0 1-1.06-1.06z"/></svg>,
     report: <svg width={size} height={size} fill="none" stroke={color} strokeWidth="2" viewBox="0 0 24 24" style={style}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>,
+    shield: <svg width={size} height={size} fill="none" stroke={color} strokeWidth="2" viewBox="0 0 24 24" style={style}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>,
     settings: <svg width={size} height={size} fill="none" stroke={color} strokeWidth="2" viewBox="0 0 24 24" style={style}><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>,
   };
   return icons[name] || null;
@@ -1133,6 +1137,383 @@ const ProfileScreen = ({ user, data, onLogout, isPremium, setIsPremium, refreshD
   );
 };
 
+// ─── Painel ADM ───────────────────────────────────────────────────────────────
+const AdminPanel = ({ adminUser, onLogout }) => {
+  const [users, setUsers] = useState({});
+  const [farms, setFarms] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [tab, setTab] = useState("fazendas");
+  const [toast, setToast] = useState(null);
+  const [search, setSearch] = useState("");
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [selectedUserData, setSelectedUserData] = useState(null);
+  const [editModal, setEditModal] = useState(null);
+
+  const showToast = (msg, type = "success") => {
+    setToast({ msg, type });
+    setTimeout(() => setToast(null), 3000);
+  };
+
+  const loadAll = async () => {
+    setLoading(true);
+    try {
+      await loadFirebase();
+      const [uSnap, fSnap] = await Promise.all([
+        firebase_db.get(firebase_db.ref(db, "users")),
+        firebase_db.get(firebase_db.ref(db, "farms")),
+      ]);
+      setUsers(uSnap.exists() ? uSnap.val() : {});
+      setFarms(fSnap.exists() ? fSnap.val() : {});
+    } catch (e) {
+      showToast("Erro ao carregar dados", "error");
+    }
+    setLoading(false);
+  };
+
+  const loadUserDetails = async (uid) => {
+    try {
+      await loadFirebase();
+      const [apSnap, wSnap] = await Promise.all([
+        firebase_db.get(firebase_db.ref(db, `apontamentos/${uid}`)),
+        firebase_db.get(firebase_db.ref(db, `workers/${uid}`)),
+      ]);
+      setSelectedUserData({
+        apontamentos: apSnap.exists() ? apSnap.val() : {},
+        workers: wSnap.exists() ? wSnap.val() : {},
+      });
+    } catch {}
+  };
+
+  const togglePlan = async (uid, currentPlan) => {
+    const newPlan = currentPlan === "premium" ? "free" : "premium";
+    try {
+      await loadFirebase();
+      await firebase_db.set(firebase_db.ref(db, `users/${uid}/plan`), newPlan);
+      setUsers(prev => ({ ...prev, [uid]: { ...prev[uid], plan: newPlan } }));
+      showToast(`Plano alterado para ${newPlan === "premium" ? "Premium ✨" : "Gratuito"}`);
+    } catch {
+      showToast("Erro ao alterar plano", "error");
+    }
+  };
+
+  const toggleAccess = async (uid, currentBlocked) => {
+    try {
+      await loadFirebase();
+      await firebase_db.set(firebase_db.ref(db, `users/${uid}/blocked`), !currentBlocked);
+      setUsers(prev => ({ ...prev, [uid]: { ...prev[uid], blocked: !currentBlocked } }));
+      showToast(currentBlocked ? "Acesso liberado" : "Acesso bloqueado");
+    } catch {
+      showToast("Erro", "error");
+    }
+  };
+
+  const addFarm = async (uid, farmName) => {
+    if (!farmName.trim()) return;
+    try {
+      await loadFirebase();
+      const ref = firebase_db.ref(db, `farms/${uid}`);
+      await firebase_db.push(ref, { name: farmName, createdAt: Date.now(), owner: uid });
+      const snap = await firebase_db.get(firebase_db.ref(db, "farms"));
+      setFarms(snap.exists() ? snap.val() : {});
+      showToast("Fazenda adicionada!");
+    } catch {
+      showToast("Erro ao adicionar fazenda", "error");
+    }
+  };
+
+  const removeFarm = async (uid, farmId) => {
+    try {
+      await loadFirebase();
+      await firebase_db.remove(firebase_db.ref(db, `farms/${uid}/${farmId}`));
+      setFarms(prev => {
+        const copy = { ...prev };
+        if (copy[uid]) { const u = { ...copy[uid] }; delete u[farmId]; copy[uid] = u; }
+        return copy;
+      });
+      showToast("Fazenda removida");
+    } catch {
+      showToast("Erro", "error");
+    }
+  };
+
+  useEffect(() => { loadAll(); }, []);
+
+  useEffect(() => {
+    if (selectedUser) loadUserDetails(selectedUser);
+  }, [selectedUser]);
+
+  const filteredUsers = Object.entries(users).filter(([, u]) =>
+    u.email !== ADMIN_EMAIL &&
+    (u.name?.toLowerCase().includes(search.toLowerCase()) || u.email?.toLowerCase().includes(search.toLowerCase()))
+  );
+
+  const totalUsers = filteredUsers.length;
+  const premiumUsers = filteredUsers.filter(([, u]) => u.plan === "premium").length;
+  const totalFarms = Object.values(farms).reduce((s, f) => s + Object.keys(f || {}).length, 0);
+
+  if (loading) return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "100vh", background: G.verde }}>
+      <Icon name="shield" size={48} color={G.amarelo} />
+      <div className="spin" style={{ width: 32, height: 32, borderRadius: "50%", border: "3px solid rgba(255,255,255,0.3)", borderTopColor: "#fff", marginTop: 24 }} />
+      <p style={{ color: "rgba(255,255,255,0.7)", marginTop: 12, fontSize: 13 }}>Carregando painel ADM...</p>
+    </div>
+  );
+
+  // Tela de detalhe do usuário
+  if (selectedUser) {
+    const u = users[selectedUser] || {};
+    const workerList = Object.entries(selectedUserData?.workers || {});
+    const apontList = Object.entries(selectedUserData?.apontamentos || {});
+    const userFarms = Object.entries(farms[selectedUser] || {});
+    const [newFarmName, setNewFarmName] = useState("");
+
+    return (
+      <div style={{ maxWidth: 480, margin: "0 auto", minHeight: "100vh", background: G.cinzaClaro }}>
+        <style>{css}</style>
+        {toast && <Toast msg={toast.msg} type={toast.type} />}
+        <Header
+          title={u.name || "Usuário"}
+          subtitle={u.email}
+          onBack={() => { setSelectedUser(null); setSelectedUserData(null); }}
+        />
+        <div style={{ padding: 16, paddingBottom: 40 }}>
+          {/* Status cards */}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginBottom: 16 }}>
+            {[
+              { label: "Fazendas", value: userFarms.length, color: G.verde },
+              { label: "Trabalhadores", value: workerList.length, color: "#6A1B9A" },
+              { label: "Apontamentos", value: apontList.length, color: "#1565C0" },
+            ].map(m => (
+              <Card key={m.label} style={{ padding: 12, marginBottom: 0, textAlign: "center" }}>
+                <div style={{ fontSize: 22, fontWeight: 800, color: m.color }}>{m.value}</div>
+                <div style={{ fontSize: 11, color: G.cinza, fontWeight: 600 }}>{m.label}</div>
+              </Card>
+            ))}
+          </div>
+
+          {/* Plano & Acesso */}
+          <Card>
+            <h3 style={{ fontSize: 15, fontWeight: 800, color: G.verde, marginBottom: 14 }}>Conta & Acesso</h3>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 0", borderBottom: `1px solid ${G.cinzaMedio}` }}>
+              <div>
+                <div style={{ fontSize: 13, fontWeight: 700 }}>Plano atual</div>
+                <div style={{ marginTop: 4 }}>{u.plan === "premium" ? <Badge label="✨ Premium" type="premium" /> : <Badge label="Gratuito" type="success" />}</div>
+              </div>
+              <Btn size="sm" variant={u.plan === "premium" ? "secondary" : "premium"} onClick={() => togglePlan(selectedUser, u.plan)}>
+                {u.plan === "premium" ? "Rebaixar" : <><Icon name="crown" size={13} color="#fff" /> Dar Premium</>}
+              </Btn>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 0" }}>
+              <div>
+                <div style={{ fontSize: 13, fontWeight: 700 }}>Acesso ao app</div>
+                <div style={{ marginTop: 4 }}>{u.blocked ? <Badge label="🚫 Bloqueado" type="danger" /> : <Badge label="✅ Liberado" type="success" />}</div>
+              </div>
+              <Btn size="sm" variant={u.blocked ? "primary" : "danger"} onClick={() => toggleAccess(selectedUser, u.blocked || false)}>
+                {u.blocked ? "Liberar" : "Bloquear"}
+              </Btn>
+            </div>
+          </Card>
+
+          {/* Fazendas */}
+          <Card>
+            <h3 style={{ fontSize: 15, fontWeight: 800, color: G.verde, marginBottom: 14 }}>Fazendas ({userFarms.length})</h3>
+            <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
+              <input
+                value={newFarmName} onChange={e => setNewFarmName(e.target.value)}
+                placeholder="Nome da fazenda..."
+                style={{ flex: 1, padding: "8px 12px", borderRadius: 10, border: `1.5px solid ${G.cinzaMedio}`, fontSize: 13, fontFamily: "'Nunito', sans-serif", outline: "none" }}
+              />
+              <Btn size="sm" onClick={() => { addFarm(selectedUser, newFarmName); setNewFarmName(""); }}>
+                <Icon name="plus" size={14} color="#fff" />
+              </Btn>
+            </div>
+            {userFarms.length === 0 && <p style={{ color: G.cinza, fontSize: 13, textAlign: "center" }}>Nenhuma fazenda cadastrada</p>}
+            {userFarms.map(([fid, f]) => (
+              <div key={fid} style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 0", borderBottom: `1px solid ${G.cinzaMedio}` }}>
+                <Icon name="farm" size={18} color={G.verde} />
+                <span style={{ flex: 1, fontSize: 13, fontWeight: 700 }}>{f.name}</span>
+                <span style={{ fontSize: 11, color: G.cinza }}>{new Date(f.createdAt).toLocaleDateString("pt-BR")}</span>
+                <button onClick={() => removeFarm(selectedUser, fid)} style={{ background: "none", border: "none", cursor: "pointer" }}>
+                  <Icon name="trash" size={15} color={G.danger} />
+                </button>
+              </div>
+            ))}
+          </Card>
+
+          {/* Trabalhadores */}
+          {workerList.length > 0 && (
+            <Card>
+              <h3 style={{ fontSize: 15, fontWeight: 800, color: G.verde, marginBottom: 10 }}>Trabalhadores</h3>
+              {workerList.map(([wid, w]) => (
+                <div key={wid} style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 0", borderBottom: `1px solid ${G.cinzaMedio}` }}>
+                  <Avatar name={w.name} size={30} />
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: 13, fontWeight: 700 }}>{w.name}</div>
+                    <div style={{ fontSize: 11, color: G.cinza }}>Cód: {w.code} · {w.equipe}</div>
+                  </div>
+                </div>
+              ))}
+            </Card>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ maxWidth: 480, margin: "0 auto", minHeight: "100vh", background: G.cinzaClaro, position: "relative" }}>
+      <style>{css}</style>
+      {toast && <Toast msg={toast.msg} type={toast.type} />}
+
+      {/* Header ADM */}
+      <div style={{ background: `linear-gradient(135deg, #0D47A1, #1565C0)`, padding: "16px 16px 28px" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div style={{ width: 36, height: 36, background: "rgba(255,255,255,0.15)", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <Icon name="shield" size={20} color="#fff" />
+            </div>
+            <div>
+              <div style={{ fontSize: 16, fontWeight: 800, color: "#fff" }}>Painel ADM</div>
+              <div style={{ fontSize: 11, color: "rgba(255,255,255,0.65)" }}>AgroFácil</div>
+            </div>
+          </div>
+          <Btn size="sm" variant="secondary" onClick={onLogout} style={{ color: "#fff", background: "rgba(255,255,255,0.15)", border: "none" }}>
+            Sair
+          </Btn>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
+          {[
+            { label: "Usuários", value: totalUsers, icon: "workers" },
+            { label: "Premium", value: premiumUsers, icon: "crown" },
+            { label: "Fazendas", value: totalFarms, icon: "farm" },
+          ].map(m => (
+            <div key={m.label} style={{ background: "rgba(255,255,255,0.12)", borderRadius: 12, padding: "10px 12px", textAlign: "center" }}>
+              <div style={{ fontSize: 22, fontWeight: 800, color: "#fff" }}>{m.value}</div>
+              <div style={{ fontSize: 11, color: "rgba(255,255,255,0.7)", fontWeight: 600 }}>{m.label}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div style={{ background: "#fff", display: "flex", padding: "8px 16px", gap: 8, borderBottom: `1px solid ${G.cinzaMedio}`, marginTop: -10, position: "sticky", top: 0, zIndex: 100, boxShadow: "0 2px 8px rgba(0,0,0,0.06)" }}>
+        {[
+          { id: "fazendas", label: "Fazendas" },
+          { id: "usuarios", label: "Usuários" },
+        ].map(t => (
+          <button key={t.id} onClick={() => setTab(t.id)} style={{
+            flex: 1, padding: "8px 0", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 700,
+            background: tab === t.id ? "#0D47A1" : G.cinzaClaro, color: tab === t.id ? "#fff" : G.cinza
+          }}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      <div style={{ padding: 16, paddingBottom: 40 }}>
+        {/* Busca */}
+        <div style={{ position: "relative", marginBottom: 14 }}>
+          <Icon name="search" size={16} color={G.cinza} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)" }} />
+          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar usuário ou email..."
+            style={{ width: "100%", padding: "10px 14px 10px 36px", borderRadius: 10, border: `1.5px solid ${G.cinzaMedio}`, fontSize: 13, fontFamily: "'Nunito', sans-serif", outline: "none" }} />
+        </div>
+
+        {/* Aba Fazendas */}
+        {tab === "fazendas" && (
+          <div className="fade-in">
+            {filteredUsers.length === 0 && (
+              <div style={{ textAlign: "center", padding: 40, color: G.cinza }}>
+                <Icon name="farm" size={48} color={G.cinzaMedio} />
+                <p style={{ marginTop: 12, fontWeight: 600 }}>Nenhum usuário encontrado</p>
+              </div>
+            )}
+            {filteredUsers.map(([uid, u]) => {
+              const userFarms = Object.entries(farms[uid] || {});
+              return (
+                <Card key={uid} style={{ padding: 14 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: userFarms.length > 0 ? 10 : 0 }}>
+                    <Avatar name={u.name || u.email} size={38} color="#1565C0" />
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontSize: 14, fontWeight: 700 }}>{u.name || "—"}</div>
+                      <div style={{ fontSize: 11, color: G.cinza }}>{u.email}</div>
+                    </div>
+                    <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
+                      {u.plan === "premium" ? <Badge label="Premium" type="premium" /> : <Badge label="Free" type="success" />}
+                      {u.blocked && <Badge label="Bloqueado" type="danger" />}
+                    </div>
+                  </div>
+                  {userFarms.length > 0 && (
+                    <div style={{ background: G.cinzaClaro, borderRadius: 10, padding: "8px 12px" }}>
+                      {userFarms.map(([fid, f]) => (
+                        <div key={fid} style={{ display: "flex", alignItems: "center", gap: 6, padding: "5px 0" }}>
+                          <Icon name="farm" size={14} color={G.verde} />
+                          <span style={{ fontSize: 12, fontWeight: 600, flex: 1 }}>{f.name}</span>
+                          <button onClick={() => removeFarm(uid, fid)} style={{ background: "none", border: "none", cursor: "pointer" }}>
+                            <Icon name="trash" size={13} color={G.danger} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {userFarms.length === 0 && (
+                    <p style={{ fontSize: 12, color: G.cinza, fontStyle: "italic" }}>Sem fazendas cadastradas</p>
+                  )}
+                  <Btn size="sm" variant="secondary" style={{ marginTop: 10, width: "100%" }} onClick={() => setSelectedUser(uid)}>
+                    <Icon name="farm" size={13} color={G.verde} /> Gerenciar fazendas
+                  </Btn>
+                </Card>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Aba Usuários */}
+        {tab === "usuarios" && (
+          <div className="fade-in">
+            {filteredUsers.length === 0 && (
+              <div style={{ textAlign: "center", padding: 40, color: G.cinza }}>
+                <Icon name="workers" size={48} color={G.cinzaMedio} />
+                <p style={{ marginTop: 12, fontWeight: 600 }}>Nenhum usuário cadastrado ainda</p>
+              </div>
+            )}
+            {filteredUsers.map(([uid, u]) => {
+              const userFarms = Object.keys(farms[uid] || {}).length;
+              return (
+                <Card key={uid} style={{ padding: 14 }} onClick={() => setSelectedUser(uid)}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <Avatar name={u.name || u.email} size={42} color="#1565C0" />
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontSize: 14, fontWeight: 700 }}>{u.name || "—"}</div>
+                      <div style={{ fontSize: 11, color: G.cinza, marginBottom: 4 }}>{u.email}</div>
+                      <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+                        {u.plan === "premium" ? <Badge label="✨ Premium" type="premium" /> : <Badge label="Free" type="success" />}
+                        {u.blocked && <Badge label="🚫 Bloqueado" type="danger" />}
+                        <Badge label={`${userFarms} fazenda${userFarms !== 1 ? "s" : ""}`} type="info" />
+                      </div>
+                    </div>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                      <Btn size="sm" variant={u.plan === "premium" ? "secondary" : "premium"}
+                        onClick={e => { e.stopPropagation(); togglePlan(uid, u.plan); }}
+                        style={{ fontSize: 11, padding: "5px 10px" }}>
+                        {u.plan === "premium" ? "Rebaixar" : "Premium"}
+                      </Btn>
+                      <Btn size="sm" variant={u.blocked ? "primary" : "danger"}
+                        onClick={e => { e.stopPropagation(); toggleAccess(uid, u.blocked || false); }}
+                        style={{ fontSize: 11, padding: "5px 10px" }}>
+                        {u.blocked ? "Liberar" : "Bloquear"}
+                      </Btn>
+                    </div>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
 // ─── App principal ────────────────────────────────────────────────────────────
 export default function AgroFacil() {
   const [user, setUser] = useState(null);
@@ -1201,6 +1582,20 @@ export default function AgroFacil() {
   );
 
   if (!user) return <LoginScreen onLogin={onLogin} onRegister={onLogin} />;
+
+  // Painel ADM
+  if (user.email === ADMIN_EMAIL) return <AdminPanel adminUser={user} onLogout={onLogout} />;
+
+  // Bloquear acesso se conta bloqueada pelo ADM
+  if (user.blocked) return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "100vh", background: G.verde, padding: 32, textAlign: "center" }}>
+      <style>{css}</style>
+      <Icon name="lock" size={56} color={G.amarelo} />
+      <h2 style={{ color: "#fff", marginTop: 20, fontSize: 22, fontWeight: 800 }}>Acesso bloqueado</h2>
+      <p style={{ color: "rgba(255,255,255,0.75)", marginTop: 10, fontSize: 14 }}>Sua conta foi suspensa pelo administrador. Entre em contato para mais informações.</p>
+      <Btn variant="secondary" onClick={onLogout} style={{ marginTop: 24 }}>Sair</Btn>
+    </div>
+  );
 
   const screens = {
     home: <HomeScreen user={user} setTab={setTab} data={data} isPremium={isPremium} />,
