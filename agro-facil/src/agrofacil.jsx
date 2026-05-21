@@ -1148,6 +1148,7 @@ const AdminPanel = ({ adminUser, onLogout }) => {
   const [selectedUser, setSelectedUser] = useState(null);
   const [selectedUserData, setSelectedUserData] = useState(null);
   const [editModal, setEditModal] = useState(null);
+  const [newFarmName, setNewFarmName] = useState("");
 
   const showToast = (msg, type = "success") => {
     setToast({ msg, type });
@@ -1265,7 +1266,6 @@ const AdminPanel = ({ adminUser, onLogout }) => {
     const workerList = Object.entries(selectedUserData?.workers || {});
     const apontList = Object.entries(selectedUserData?.apontamentos || {});
     const userFarms = Object.entries(farms[selectedUser] || {});
-    const [newFarmName, setNewFarmName] = useState("");
 
     return (
       <div style={{ maxWidth: 480, margin: "0 auto", minHeight: "100vh", background: G.cinzaClaro }}>
@@ -1274,7 +1274,7 @@ const AdminPanel = ({ adminUser, onLogout }) => {
         <Header
           title={u.name || "Usuário"}
           subtitle={u.email}
-          onBack={() => { setSelectedUser(null); setSelectedUserData(null); }}
+          onBack={() => { setSelectedUser(null); setSelectedUserData(null); setNewFarmName(""); }}
         />
         <div style={{ padding: 16, paddingBottom: 40 }}>
           {/* Status cards */}
